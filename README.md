@@ -1,4 +1,6 @@
-# Gyaan
+# Huh
+
+<img src="logo.svg" alt="" width="72">
 
 A phone app for swiping through short, surprising facts, one full screen at a time. Each day has a small set that ends, with recall questions mixed in. It is plain HTML, CSS and JavaScript, so there is nothing to build.
 
@@ -8,7 +10,9 @@ Double-click `index.html`. Your progress and any facts you add are kept in that 
 
 ## Put it online
 
-In the GitHub repository, open **Settings, Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. GitHub shows the address after a minute or two.
+In the GitHub repository, open **Settings, Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. GitHub shows the address after a minute or two. Open it on your phone and use **Add to Home Screen** to get the app icon.
+
+On GitHub Pages, progress and any facts you add stay in that one browser. They don't sync between devices.
 
 ## Add facts
 
@@ -23,3 +27,4 @@ Start a new batch with the date, and give every fact an id that has never been u
 - `index.html`: the app, its styles, and the list of topics with their colours (`TP`)
 - `facts.js`: the facts
 - `art.js`: the small drawings, each with a name that a fact can use
+- `logo.svg`, `icon-*.png` and `manifest.webmanifest`: the logo and the Home Screen icon
