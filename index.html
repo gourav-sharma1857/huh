@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Gyaan fact feed</title>
-<meta name="claude:search" content="A phone app for swiping through short, surprising facts one full screen at a time, like a reels or photo feed but for learning. Topics are history, world, computer science, movies and comics, Indian cinema, India, the US, cricket, soccer and other sports. Each day has a short set that ends, with recall questions mixed in. You can save facts, search them, take quizzes, and add or edit your own. Blue, black and green cards with simple drawings. Also called a trivia feed or did-you-know app.">
+<title>Huh daily facts</title>
+<meta name="claude:search" content="A phone app for swiping through short, surprising facts one full screen at a time, like a reels or photo feed but for learning. More than twenty topics, including science, math, space, history, geography, animals, food, computers, music, games, myths, movies, India, the US and sports. Each day has a short set that ends, with recall questions mixed in. You can save facts, search them, take quizzes, and add or edit your own. Blue, black and green cards with simple drawings. Also called a trivia feed or did-you-know app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e12">
+<meta name="apple-mobile-web-app-title" content="Huh">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 :root{--bg:#1746d1;--on:#fff;--card:#0b0e12;--ink:#f2f6f4;--soft:#a3afb0;--tint:#1c232a;--line:#2c353d;--hot:#3ddc84;--onhot:#04140b;--ok:#3ddc84}
@@ -20,7 +25,7 @@ aside{width:320px}aside h1{font-size:48px}aside p{font-size:17px}@media(max-widt
 #app{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:480px) and (min-height:501px){#app{height:min(94%,860px);border-radius:34px;box-shadow:0 18px 0 -6px #0002}}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 4px}
-.logo{font-size:28px;font-weight:800;color:var(--hot)}#stat{font-weight:800;font-size:14px;color:var(--soft)}
+.logo{font-size:30px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:9px}.logo svg{width:32px;height:32px}#stat{font-weight:800;font-size:14px;color:var(--soft)}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;position:relative}
 nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
 nav button{padding:7px 0 8px;font-size:13px;font-weight:700;color:var(--soft);display:grid;justify-items:center}
@@ -29,7 +34,7 @@ svg.i{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 </style>
 <aside><h1>Ten facts, then you’re done</h1><p>Swipe through today’s set, answer a few questions so it sticks, and stop when it ends. Arrow keys work here too.</p></aside>
 <div id="app">
-<header><div class="logo">Gyaan</div><div id="stat"></div></header>
+<header><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#3ddc84"/><path d="M14 10h36a7 7 0 0 1 7 7v25a7 7 0 0 1-7 7H31L17 59V49h-3a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#04140b"/><circle cx="22" cy="28" r="7" fill="#fff"/><circle cx="42" cy="27" r="9" fill="#fff"/><circle cx="23.5" cy="26" r="3" fill="#04140b"/><circle cx="44" cy="24.500" r="4" fill="#04140b"/><path d="M34 14.500q8-3 14 1" fill="none" stroke="#3ddc84" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="42" rx="3.500" ry="3" fill="#3ddc84"/></svg>huh</div><div id="stat"></div></header>
 <div id="segs"></div>
 <main id="main"></main>
 <nav id="nav"></nav>
@@ -86,7 +91,7 @@ if(vv&&matchMedia('(pointer:coarse)').matches){vv.addEventListener('resize',fit)
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic={home:'<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>',add:'<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.4-1.200.9-1.200 1.800M12 16.700h.01"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-5 4-7 8-7s7.400 2 8 7"/>',save:'<path d="M6 3.500h12v17l-6-4.500-6 4.500z"/>',link:'<path d="M12 6.500C9.500 4.500 6.500 4 3.500 4.500v14c3-.5 6 0 8.500 2 2.500-2 5.500-2.500 8.500-2v-14c-3-.5-6 0-8.500 2zM12 6.500v14"/>',edit:'<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/>'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ic[n]}</svg>`;
-const TP={history:['History','#1746d1','#fff','column'],world:['World','#0d8048','#fff','map'],code:['Computers','#000','#fff','braces','#0d8048'],pop:['Movies & comics','#0b1f5c','#fff','ticket','#2f57c9'],bolly:['Indian cinema','#14181d','#fff','reel','#1746d1'],india:['India','#0a4d2e','#fff','zero','#2b9c62'],usa:['US','#0a68b4','#fff','star'],cricket:['Cricket','#0f6353','#fff','bat'],soccer:['Soccer','#253c94','#fff','soccer'],sport:['More sports','#05070a','#fff','hoop','#0a68b4'],other:['Everything else','#2b3038','#fff','bulb','#59636e']};
+const TP={science:['Science', '#0b6f55', '#fff', 'flask'],math:['Math', '#000', '#fff', 'pi', '#2256d8'],space:['Space', '#0a1440', '#fff', 'planet', '#3653bd'],history:['History', '#1746d1', '#fff', 'column'],geo:['Geography', '#0b5f8a', '#fff', 'globe'],world:['World', '#0d8048', '#fff', 'map'],animals:['Animals', '#1f5e2c', '#fff', 'octopus'],body:['Human body', '#2348b8', '#fff', 'brain'],food:['Food', '#33691b', '#fff', 'carrot'],code:['Computers', '#000', '#fff', 'braces', '#0d8048'],things:['Everyday things', '#1a5fd0', '#fff', 'pen'],words:['Words', '#10161d', '#fff', 'speech', '#23875a'],myth:['Myths & legends', '#07403c', '#fff', 'helmet', '#1b8376'],music:['Music', '#14181d', '#fff', 'note', '#1746d1'],games:['Games', '#17366f', '#fff', 'blocks', '#3b66c4'],pop:['Movies & comics', '#0b1f5c', '#fff', 'ticket', '#2f57c9'],bolly:['Indian cinema', '#14181d', '#fff', 'reel', '#0b7d6c'],india:['India', '#0a4d2e', '#fff', 'zero', '#2b9c62'],usa:['US', '#0a68b4', '#fff', 'star'],cricket:['Cricket', '#0f6353', '#fff', 'bat'],soccer:['Soccer', '#253c94', '#fff', 'soccer'],sport:['More sports', '#05070a', '#fff', 'hoop', '#0a68b4'],other:['Everything else', '#2b3038', '#fff', 'bulb', '#59636e']};
 const tp=f=>TP[f.t]||TP.other,col=f=>`--fc:${tp(f)[1]};--fi:${tp(f)[2]}`;
 const pic=(f,halo=1)=>`<svg viewBox="0 0 200 200" aria-hidden="true">${tp(f)[4]?`<circle cx="100" cy="100" r="98" fill="${tp(f)[4]}"/>`:halo?'<circle cx="100" cy="100" r="98" fill="#fff" opacity=".18"/>':''}<g transform="translate(15 15) scale(.85)">${ART[f.a]||ART[tp(f)[3]]}</g></svg>`;
 const day=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
