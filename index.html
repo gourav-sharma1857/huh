@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Gyaan fact feed</title>
+<meta name="claude:search" content="A phone app for swiping through short, surprising facts one full screen at a time, like a reels or photo feed but for learning. Topics are history, world, computer science, movies and comics, Indian cinema, India, the US, cricket, soccer and other sports. Each day has a short set that ends, with recall questions mixed in. You can save facts, search them, take quizzes, and add or edit your own. Blue, black and green cards with simple drawings. Also called a trivia feed or did-you-know app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#1746d1;--on:#fff;--card:#0b0e12;--ink:#f2f6f4;--soft:#a3afb0;--tint:#1c232a;--line:#2c353d;--hot:#3ddc84;--onhot:#04140b;--ok:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html,body{height:var(--vh,100%)}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--on);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;display:flex;justify-content:center;align-items:center;gap:clamp(28px,6vw,90px)}
+h1,h2,.logo{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+aside{width:320px}aside h1{font-size:48px}aside p{font-size:17px}@media(max-width:860px){aside{display:none}}
+#app{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:480px) and (min-height:501px){#app{height:min(94%,860px);border-radius:34px;box-shadow:0 18px 0 -6px #0002}}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 4px}
+.logo{font-size:28px;font-weight:800;color:var(--hot)}#stat{font-weight:800;font-size:14px;color:var(--soft)}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;position:relative}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
+nav button{padding:7px 0 8px;font-size:13px;font-weight:700;color:var(--soft);display:grid;justify-items:center}
+nav [aria-current]{color:var(--hot)}
+svg.i{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<aside><h1>Ten facts, then you’re done</h1><p>Swipe through today’s set, answer a few questions so it sticks, and stop when it ends. Arrow keys work here too.</p></aside>
+<div id="app">
+<header><div class="logo">Gyaan</div><div id="stat"></div></header>
+<div id="segs"></div>
+<main id="main"></main>
+<nav id="nav"></nav>
+<style>
+#segs{display:flex;gap:4px;padding:2px 16px 8px}#segs i{flex:1;height:5px;border-radius:5px;background:var(--line)}#segs .f{background:var(--hot)}
+.feed{scroll-snap-type:y mandatory}
+.f1{min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:12px 20px 10px;color:var(--fi)}
+.f1 .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;min-height:28px}
+.f1 .art{flex:1 1 0;min-height:120px;position:relative;margin:6px 0 12px}
+.f1 .art svg{position:absolute;inset:0;width:100%;height:100%}
+.f1 h2{font-size:clamp(27px,7.6vw,34px);font-weight:800}.f1 p{margin:9px 0 8px;font-size:17px;line-height:1.48;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);margin:2px -8px 0}
+.acts>*{display:grid;justify-items:center;align-content:center;gap:1px;font-weight:700;font-size:13px;color:inherit;text-decoration:none;min-height:52px;border-radius:14px}
+.f1 :focus-visible{outline-color:currentColor}.acts .on svg{fill:currentColor}
+.big{background:var(--hot);color:var(--onhot);border-radius:16px;font-weight:800;padding:11px 20px;min-height:50px}
+.alt{background:var(--tint);color:var(--ink);border-radius:16px;font-weight:800;padding:0 16px;min-height:50px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.opts{display:grid;gap:9px;margin-top:14px}.opts button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:11px 15px;text-align:left;font-weight:700;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.opts .yes{border-color:var(--ok);color:var(--ok)}.opts .no{opacity:.5;text-decoration:line-through}.opts button:disabled{cursor:default}
+.ask,.end{background:#3ddc84;--fi:#04140b;justify-content:center}
+.ask b.k{font-size:15px}.res{margin:14px 0 0;font-weight:700;font-size:16px}
+.end .art{flex:0 1 190px}.end ul{margin:10px 0 16px;padding:0;list-style:none;font-weight:700;font-size:15px;line-height:1.35}.end li{padding:6px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.end .alt{background:#fff;color:#04140b}.end .big{background:#04140b;color:#fff}
+</style>
+<style>
+.page{padding:8px 18px 28px}.page>h2{font-size:32px}.note{color:var(--soft);font-size:15px}
+input,textarea,select{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;padding:10px 14px}
+textarea{resize:vertical;min-height:118px}label{display:block;font-weight:800;margin:14px 0 5px}label small{font-weight:600;font-size:14px;color:var(--soft)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:10px -18px 14px;padding:3px 18px;scrollbar-width:none}
+.chips button{flex:none;background:var(--tint);border-radius:22px;padding:0 15px;font-weight:700;font-size:15px}.chips [aria-pressed=true]{background:var(--ink);color:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid button{border:1px solid #ffffff26;border-radius:20px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:8px;color:var(--fi);background:var(--fc);font:700 17px/1.18 "Baloo 2",Nunito,sans-serif;overflow-wrap:anywhere}
+.grid svg{width:78px;height:78px;align-self:flex-end}.grid small{font:700 13px Nunito,sans-serif;margin-top:auto}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px}.nums b{display:block;font:800 40px/1 "Baloo 2",sans-serif;color:var(--hot)}
+.bar{display:grid;grid-template-columns:104px 1fr 46px;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:5px 0}.bar i{height:12px;border-radius:8px;background:var(--line);overflow:hidden}.bar u{display:block;height:100%;background:var(--fc)}.bar span:last-child{text-align:right;color:var(--soft)}
+.week{display:flex;gap:8px;align-items:flex-end;height:112px;margin:10px 0 18px}.week div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;font-weight:700;color:var(--soft)}.week u{display:block;background:var(--hot);border-radius:6px 6px 0 0;margin:3px 0 4px}
+.seg{display:flex;gap:6px;background:var(--tint);border-radius:16px;padding:5px;margin:6px 0 16px}.seg button{flex:1;border-radius:12px;font-weight:800}.seg [aria-pressed=true]{background:var(--card);color:var(--hot)}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.tog button{border:2px solid var(--line);border-radius:22px;padding:0 14px;font-weight:700;font-size:15px;color:var(--soft)}.tog [aria-pressed=true]{background:var(--fc);color:var(--fi);border-color:var(--fc)}
+.page h3{font:700 22px/1.2 "Baloo 2",sans-serif;margin:20px 0 4px}
+.sheet{position:absolute;inset:auto 0 0;max-height:92%;overflow-y:auto;background:var(--card);border-radius:26px 26px 0 0;padding:20px 20px 24px;box-shadow:0 -8px 40px #0006;z-index:3}.sheet h2,.qz h2{font-size:27px}
+#toast{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--card);border-radius:16px;padding:6px 8px 6px 18px;font-weight:800;width:max-content;max-width:90%;display:flex;align-items:center;gap:8px;min-height:48px}#toast button{padding:0 12px;text-decoration:underline}
+#back{position:absolute;top:0;left:0;right:0;z-index:2}.rd{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px;font-weight:800;font-size:15px}.rd button{color:var(--hot);padding-right:16px}
+@media(max-height:560px){.f1 .art{min-height:80px}.f1 h2{font-size:24px}.f1 p{font-size:16px}}
+</style>
+<div id="sheet" class="sheet" role="dialog" aria-label="Question" hidden></div>
+<div id="toast" role="status" hidden></div>
+</div>
+<script src="facts.js"></script>
+<script src="art.js"></script>
+<script>
+{
+const vv=window.visualViewport,fit=()=>{if(vv.scale>1.01)return;document.documentElement.style.setProperty('--vh',vv.height+'px');scrollTo(0,0)};
+if(vv&&matchMedia('(pointer:coarse)').matches){vv.addEventListener('resize',fit);fit()}
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic={home:'<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>',add:'<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.4-1.200.9-1.200 1.800M12 16.700h.01"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-5 4-7 8-7s7.400 2 8 7"/>',save:'<path d="M6 3.500h12v17l-6-4.500-6 4.500z"/>',link:'<path d="M12 6.500C9.500 4.500 6.500 4 3.500 4.500v14c3-.5 6 0 8.500 2 2.500-2 5.500-2.500 8.500-2v-14c-3-.5-6 0-8.500 2zM12 6.500v14"/>',edit:'<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/>'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ic[n]}</svg>`;
+const TP={history:['History','#1746d1','#fff','column'],world:['World','#0d8048','#fff','map'],code:['Computers','#000','#fff','braces','#0d8048'],pop:['Movies & comics','#0b1f5c','#fff','ticket','#2f57c9'],bolly:['Indian cinema','#14181d','#fff','reel','#1746d1'],india:['India','#0a4d2e','#fff','zero','#2b9c62'],usa:['US','#0a68b4','#fff','star'],cricket:['Cricket','#0f6353','#fff','bat'],soccer:['Soccer','#253c94','#fff','soccer'],sport:['More sports','#05070a','#fff','hoop','#0a68b4'],other:['Everything else','#2b3038','#fff','bulb','#59636e']};
+const tp=f=>TP[f.t]||TP.other,col=f=>`--fc:${tp(f)[1]};--fi:${tp(f)[2]}`;
+const pic=(f,halo=1)=>`<svg viewBox="0 0 200 200" aria-hidden="true">${tp(f)[4]?`<circle cx="100" cy="100" r="98" fill="${tp(f)[4]}"/>`:halo?'<circle cx="100" cy="100" r="98" fill="#fff" opacity=".18"/>':''}<g transform="translate(15 15) scale(.85)">${ART[f.a]||ART[tp(f)[3]]}</g></svg>`;
+const day=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const iso=()=>new Date(day()*864e5).toISOString().slice(0,10);
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return (h^h>>>13)>>>0};
+const mixBy=(a,k)=>[...a].sort((x,y)=>hash(k+(x.id||x))-hash(k+(y.id||y)));
+
+// P is progress and follows you between devices. U is this screen only.
+const blank=()=>({saved:{},seen:{},quiz:{},days:{},off:{},size:[10,0],today:{day:0,ids:[]}});
+let P=blank(),U={tab:'today',chip:'all',find:'',form:null},MINE={},PEND={};
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+P={...P,...LS.get('gyaan1',{})};U={...U,...LS.get('gyaan1ui',{})};MINE=LS.get('gyaan1mine',{});PEND=LS.get('gyaan1pend',{});
+const merge=(a,b)=>{b={...blank(),...b};const o=blank(),by=(k,f)=>{for(const i of new Set([...Object.keys(a[k]),...Object.keys(b[k])]))o[k][i]=a[k][i]===undefined?b[k][i]:b[k][i]===undefined?a[k][i]:f(a[k][i],b[k][i])},far=(x,y)=>Math.abs(x)>=Math.abs(y)?x:y;
+by('saved',far);by('off',far);by('seen',Math.max);by('days',Math.max);by('quiz',(x,y)=>x[1]>=y[1]?x:y);o.size=a.size[1]>=b.size[1]?a.size:b.size;
+o.today=a.today.day!==b.today.day?(a.today.day>b.today.day?a.today:b.today):b.today.ids.length>=a.today.ids.length?b.today:a.today;return o};
+const same=(a,b)=>{const s=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,s(x[k])])):x;return JSON.stringify(s(a))===JSON.stringify(s(b))};
+
+let F=[],BY={};
+const build=()=>{const m={};BASE.forEach(f=>m[f.id]=f);for(const src of [MINE,PEND])for(const id in src){const d=src[id];if(d.gone)delete m[id];else m[id]={...m[id],...d,id,mine:!BASE.some(f=>f.id===id)}}F=Object.values(m);BY=m};
+build();
+
+// Online copy
+let db,uid,busy=0,later,online=null;
+const keep=(go=1)=>{LS.set('gyaan1',P);LS.set('gyaan1ui',U);if(go&&uid){clearTimeout(later);later=setTimeout(sync,3000)}};
+const sync=async()=>{if(!uid||busy)return;busy=1;let again=0;try{const d=db.doc('data/users/'+uid+'/progress'),s=await d.get();if(s.metadata?.fromCache)again=1;else{const old=s.exists?s.data():{},next=merge(P,old),was=P.today.ids.join();P=next;LS.set('gyaan1',P);if(!same(next,old))await d.set(JSON.parse(JSON.stringify(next)));online=true;if(was!==P.today.ids.join()&&U.tab==='today'&&!R)draw(1);else head()}}catch(e){online=false;again=1}busy=0;if(again){clearTimeout(later);later=setTimeout(sync,20000)}if(U.tab==='me')draw()};
+const push=async()=>{if(!db)return false;for(const id of Object.keys(PEND)){const d=PEND[id];try{await db.doc('facts/'+id).set(d);MINE[id]=d;if(PEND[id]===d)delete PEND[id]}catch(e){return false}}LS.set('gyaan1mine',MINE);LS.set('gyaan1pend',PEND);return true};
+const put=async(id,d)=>{PEND[id]=d;LS.set('gyaan1pend',PEND);build();return push()};
+const connect=async()=>{try{db=await window.claude?.use?.('db');if(!db)return;
+db.collection('facts').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;const m={};s.docs.forEach(d=>m[d.id]=d.data());if(same(m,MINE))return;MINE=m;LS.set('gyaan1mine',MINE);build();if(U.tab!=='add'&&!R&&!Q)draw()},()=>{});
+push();const u=await window.claude.use('user');uid=await u?.id();sync()}catch(e){online=false}};
+
+// Today's set: unseen facts first, newest first, one topic after another.
+const on=t=>!(P.off[t]>0);
+const pick=(n,not=[])=>{const pool=F.filter(f=>on(TP[f.t]?f.t:'other')&&!not.includes(f.id)),fresh=pool.filter(f=>!P.seen[f.id]),k='d'+day(),out=[],g={};
+mixBy(fresh,k).sort((a,b)=>a.on<b.on?1:a.on>b.on?-1:0).forEach(f=>(g[f.t]=g[f.t]||[]).push(f));const ts=mixBy(Object.keys(g),k+not.length);
+while(out.length<n&&ts.some(t=>g[t].length))for(const t of ts)if(g[t].length&&out.length<n)out.push(g[t].shift().id);
+if(out.length<n)out.push(...mixBy(pool.filter(f=>P.seen[f.id]),k).sort((a,b)=>P.seen[a.id]-P.seen[b.id]).slice(0,n-out.length).map(f=>f.id));return out};
+const today=()=>{if(P.today.day!==day()){P.today={day:day(),ids:pick(P.size[0])};keep()}return P.today.ids.filter(i=>BY[i])};
+const readT=()=>today().filter(i=>P.seen[i]===day());
+const mins=d=>{const s=P.days[d]||0;return s?Math.max(1,Math.round(s/60)):0};
+const streak=()=>{let d=day(),n=0;if(!P.days[d])d--;while(P.days[d]){n++;d--}return n};
+
+let R=null,Q=null,ASK={};// reader opened from Explore; quiz round; answers on this screen
+const shuf=f=>mixBy(f.o.map((x,i)=>({id:x+i,x,i})),f.id+day());
+const right=f=>f.o[0];
+const quizBox=(f,key)=>{const a=ASK[key];return `<div class="opts">${shuf(f).map(o=>`<button data-do="ans" data-id="${esc(f.id)}" data-k="${esc(key)}" data-v="${o.i}" ${a===undefined?'':'disabled'} class="${a===undefined?'':o.i===0?'yes':o.i===a?'no':''}">${esc(o.x)}</button>`).join('')}</div>${a===undefined?'':`<p class="res" role="status">${a===0?'Yes!':`It’s “${esc(right(f))}”.`} ${esc(f.h)}.</p>`}`};
+const has=f=>f&&f.q&&f.o&&f.o.length>1;
+const href=f=>/^https:\/\//.test(f.s||'')?f.s:'https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(f.w||f.h);
+const card=f=>`<section class="f1" data-f="${esc(f.id)}" style="${col(f)};background:var(--fc)"><div class="top"><span>${esc(tp(f)[0])}</span><span>${f.mine?'Yours':''}</span></div><div class="art">${pic(f)}</div><h2>${esc(f.h)}</h2><p>${esc(f.b)}</p><div class="acts"><button data-do="save" data-id="${esc(f.id)}" aria-pressed="${P.saved[f.id]>0}" class="${P.saved[f.id]>0?'on':''}">${I('save')}<span>${P.saved[f.id]>0?'Saved':'Save'}</span></button>${has(f)?`<button data-do="quizme" data-id="${esc(f.id)}">${I('quiz')}Quiz me</button>`:'<span></span>'}<a href="${esc(href(f))}" target="_blank" rel="noopener">${I('link')}Read more</a><button data-do="edit" data-id="${esc(f.id)}">${I('edit')}Edit</button></div></section>`;
+const recall=(f,k)=>`<section class="f1 ask" data-ask="${esc(k)}"><b class="k">Do you remember?</b><h2>${esc(f.q)}</h2>${quizBox(f,k)}</section>`;
+const PHONE='<rect x="56" y="22" width="88" height="156" rx="16" fill="#0b1020"/><rect x="64" y="34" width="72" height="126" rx="6" fill="#1d3a8f"/><circle cx="98" cy="94" r="25" fill="#fff3d9"/><circle cx="109" cy="86" r="22" fill="#1d3a8f"/><path d="M78 60h.1M122 130h.1M80 136h.1" stroke="#fff3d9" stroke-width="7" stroke-linecap="round"/><path d="M88 169h24" stroke="#fff3d9" stroke-width="4" stroke-linecap="round"/>';
+const feed=()=>{const ids=today(),out=[];ids.forEach((id,i)=>{out.push(card(BY[id]));if(i%5===4){const f=mixBy(ids.slice(i-4,i+1).map(x=>BY[x]).filter(has),'r'+day())[0];if(f)out.push(recall(f,'t'+day()+f.id))}});
+const n=ids.length;return out.join('')+`<section class="f1 end" id="end"><div class="art"><svg viewBox="0 0 200 200" aria-hidden="true">${PHONE}</svg></div><h2>${n?'That’s today’s set':'No facts to show'}</h2>${n?`<p>${n} facts, about ${Math.max(1,mins(day()))} min. Good place to put the phone down.</p><button class="big" data-do="tab" data-v="quiz">Quiz me on what I read</button><button class="alt" style="margin-top:10px" data-do="more">Show me 5 more</button>`:'<p>Every topic is switched off. Turn some back on under You.</p><button class="big" data-do="tab" data-v="me">Choose topics</button>'}</section>`};
+
+const list=()=>{const q=U.find.trim().toLowerCase(),c=U.chip;return F.filter(f=>(c==='all'||(c==='saved'?P.saved[f.id]>0:c==='mine'?f.mine:f.t===c))&&(!q||(f.h+' '+f.b).toLowerCase().includes(q))).sort((a,b)=>c==='saved'?P.saved[b.id]-P.saved[a.id]:a.on<b.on?1:a.on>b.on?-1:hash(a.id)-hash(b.id))};
+const tiles=()=>{const l=list();return l.length?`<div class="grid">${l.map(f=>`<button data-do="read" data-id="${esc(f.id)}" style="${col(f)}"><span>${esc(f.h)}</span>${pic(f,0)}</button>`).join('')}</div>`:`<p>${U.find?'Nothing matches that search.':U.chip==='saved'?'Nothing saved yet. Tap Save on a fact and it will be here.':'You haven’t added any facts yet. Tap Add below to write one.'}</p>`};
+const explore=()=>`<div class="page"><input id="find" type="search" placeholder="Search ${F.length} facts" aria-label="Search facts" value="${esc(U.find)}"><div class="chips">${[['all','All'],['saved','Saved'],['mine','Mine'],...Object.entries(TP).filter(([k])=>F.some(f=>f.t===k)).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button data-do="chip" data-v="${k}" aria-pressed="${U.chip===k}">${esc(n)}</button>`).join('')}</div><div id="tiles">${tiles()}</div></div>`;
+
+const add=()=>{const f=U.form||(U.form={t:'history'}),i=(k,l,x='',m=200)=>`<label for="f-${k}">${l}</label><input id="f-${k}" data-form="${k}" maxlength="${m}" value="${esc(f[k])}" ${x}>`;return `<div class="page"><h2>${f.id?'Edit this fact':'Add a fact'}</h2>
+<label for="f-t">Topic</label><select id="f-t" data-form="t">${Object.entries(TP).map(([k,v])=>`<option value="${k}" ${f.t===k?'selected':''}>${esc(v[0])}</option>`).join('')}</select>
+${i('h','Headline','placeholder="The surprising part, in one line"',110)}
+<label for="f-b">The fact <small>two or three short sentences</small></label><textarea id="f-b" data-form="b" maxlength="420">${esc(f.b)}</textarea>
+${i('s','Source link <small>optional</small>','type="url" placeholder="https://"',400)}
+<h3>Quiz question</h3><p class="note" style="margin:0">Optional. Fill in all of it or leave it empty.</p>
+${i('q','Question')}${i('o0','Right answer','',90)}${i('o1','Wrong answer','',90)}${i('o2','Another wrong answer','',90)}
+<p id="err" role="alert" style="color:#ff8a80;font-weight:800;margin:14px 0 0"></p>
+<div class="row" style="margin-top:12px"><button class="alt" data-do="cancel">${f.id?'Cancel':'Clear'}</button><button class="big" data-do="store">${f.id?'Save changes':'Add fact'}</button></div>
+${f.id?`<button class="alt" style="width:100%;margin-top:10px" data-do="del">Delete this fact</button>`:''}</div>`};
+
+const quiz=()=>{const pool=F.filter(f=>has(f)&&P.seen[f.id]);
+if(!Q)return `<div class="page qz"><h2>Quiz</h2>${pool.length<3?`<p>Questions come from facts you’ve read. Read ${3-pool.length} more to start.</p><button class="big" data-do="tab" data-v="today">Go to today’s set</button>`:`<p>${Math.min(5,pool.length)} questions from the ${pool.length} facts you’ve read. Ones you missed come up first.</p><button class="big" style="width:100%" data-do="qgo">Start</button>`}</div>`;
+if(Q.i>=Q.ids.length)return `<div class="page qz"><h2>${Q.n} of ${Q.ids.length} right</h2>${Q.miss.length?`<p>These will come back next time:</p><div class="grid">${Q.miss.filter(i=>BY[i]).map(i=>`<button data-do="read1" data-id="${esc(i)}" style="${col(BY[i])}"><span>${esc(BY[i].h)}</span>${pic(BY[i],0)}</button>`).join('')}</div>`:'<p>All of them. Nice.</p>'}<div class="row" style="margin-top:16px"><button class="alt" data-do="qend">Done</button><button class="big" data-do="qgo">Another round</button></div></div>`;
+const f=BY[Q.ids[Q.i]],k='q'+Q.at+f.id;return `<div class="page qz"><p class="note" style="margin:0 0 6px">Question ${Q.i+1} of ${Q.ids.length}, ${esc(tp(f)[0])}</p><h2>${esc(f.q)}</h2>${quizBox(f,k)}${ASK[k]===undefined?'':'<button class="big" style="width:100%;margin-top:16px" data-do="qnext">Next</button>'}</div>`};
+
+const me=()=>{const d=day(),w=[6,5,4,3,2,1,0].map(i=>d-i),mx=Math.max(5,...w.map(mins)),read=F.filter(f=>P.seen[f.id]).length,qs=Object.entries(P.quiz).filter(([i])=>BY[i]),ok=qs.filter(([,v])=>v[0]).length;
+return `<div class="page"><h2>You</h2><div class="nums"><div><b>${streak()}</b>day streak</div><div><b>${read}</b>facts read</div><div><b>${qs.length?Math.round(ok/qs.length*100)+'%':'–'}</b>quiz right</div></div>
+<h3>Minutes here this week</h3><div class="week">${w.map(x=>`<div>${mins(x)||''}<u style="height:${mins(x)/mx*68}%"></u>${new Date(x*864e5).toLocaleDateString('en',{weekday:'short',timeZone:'UTC'})}</div>`).join('')}</div>
+<h3>How much you’ve read</h3>${Object.entries(TP).filter(([k])=>F.some(f=>f.t===k)).map(([k,v])=>{const a=F.filter(f=>f.t===k),n=a.filter(f=>P.seen[f.id]).length;return `<div class="bar" style="--fc:${v[4]||v[1]}"><span>${esc(v[0])}</span><i><u style="width:${n/a.length*100}%"></u></i><span>${n}/${a.length}</span></div>`}).join('')}
+<h3>Facts per day</h3><div class="seg">${[5,10,15,20].map(n=>`<button data-do="size" data-v="${n}" aria-pressed="${P.size[0]===n}">${n}</button>`).join('')}</div>
+<h3>Topics in my daily set</h3><p class="note" style="margin:0">Tap to turn one off. Changes start with the next set.</p><div class="tog">${Object.entries(TP).map(([k,v])=>`<button data-do="topic" data-v="${k}" aria-pressed="${on(k)}" style="--fc:${v[4]||v[1]};--fi:${v[2]}">${esc(v[0])}</button>`).join('')}</div>
+<p class="note">${online?'Your progress and facts are saved online and follow you to other devices.':online===false?'Not saved online yet. It’s kept on this device and will try again.':'Saved on this device.'}</p></div>`};
+
+const head=()=>{const n=streak(),m=mins(day());$('stat').textContent=`${n?`${n} day streak`:'Day one'}${m?`, ${m} min today`:''}`;
+const s=$('segs'),t=U.tab==='today'&&!R;s.className='';s.hidden=!t&&!R;if(t){const a=today();s.innerHTML=a.map(i=>`<i class="${P.seen[i]===day()?'f':''}"></i>`).join('')}else if(R)s.innerHTML=`<div class="rd" style="flex:1;padding:0"><button data-do="unread">Back</button><span>${R.ids.length} ${R.ids.length===1?'fact':'facts'}</span></div>`};
+let io,timers={};
+const see=id=>{if(!BY[id]||P.seen[id]===day())return;P.seen[id]=day();P.days[day()]=P.days[day()]||1;head();keep()};
+const watch=()=>{io?.disconnect();Object.values(timers).forEach(clearTimeout);timers={};io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.dataset.f;clearTimeout(timers[id]);if(e.isIntersecting)timers[id]=setTimeout(()=>see(id),900)}),{root:$('main'),threshold:.6});$('main').querySelectorAll('[data-f]').forEach(x=>io.observe(x))};
+const go=el=>{if(el)$('main').scrollTop+=el.getBoundingClientRect().top-$('main').getBoundingClientRect().top};
+const draw=top=>{const m=$('main'),y=m.scrollTop,fd=U.tab==='today'||R;m.className=fd?'feed':'';m.innerHTML=R?R.ids.filter(i=>BY[i]).map(i=>card(BY[i])).join(''):{today:feed,explore,add,quiz,me}[U.tab]();m.scrollTop=top?0:y;
+$('nav').innerHTML=[['today','Today','home'],['explore','Explore','find'],['add','Add','add'],['quiz','Quiz','quiz'],['me','You','me']].map(([k,l,i])=>`<button data-do="tab" data-v="${k}" ${U.tab===k?'aria-current="page"':''}>${I(i)}${l}</button>`).join('');head();if(fd)watch();else io?.disconnect();
+if(top&&U.tab==='today'&&!R){const a=today(),n=a.find(i=>P.seen[i]!==day());if(n!==a[0])go(n?m.querySelector(`[data-f="${CSS.escape(n)}"]`):$('end'))}};
+let tm;const toast=(t,b)=>{const e=$('toast');e.innerHTML=`<span style="padding-right:10px">${esc(t)}</span>${b||''}`;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,b?7000:2800)};
+const shut=()=>{$('sheet').hidden=true};
+const sheet=id=>{const f=BY[id],k='s'+id,e=$('sheet');e.innerHTML=`<h2>${esc(f.q)}</h2>${quizBox(f,k)}<button class="alt" style="width:100%;margin-top:14px" data-do="shut">Close</button>`;e.hidden=false};
+let undo=null,ret='today';
+const act={
+tab:v=>{U.tab=v;R=null;if(v==='quiz'&&Q&&Q.i>=Q.ids.length)Q=null;keep(0);draw(1)},
+save:(v,id,b)=>{const y=!(P.saved[id]>0);P.saved[id]=Date.now()*(y?1:-1);b.className=y?'on':'';b.setAttribute('aria-pressed',y);b.querySelector('span').textContent=y?'Saved':'Save';keep()},
+quizme:(v,id)=>{delete ASK['s'+id];sheet(id)},shut,
+ans:(v,id,b)=>{const k=b.dataset.k;if(ASK[k]!==undefined)return;ASK[k]=+v;P.quiz[id]=[+v===0?1:0,Date.now()];keep();if(k[0]==='s')return sheet(id);if(k[0]==='q'){if(+v===0)Q.n++;else Q.miss.push(id);return draw()}b.closest('section').outerHTML=recall(BY[id],k)},
+more:()=>{const a=pick(5,P.today.ids);if(!a.length)return toast('You’ve reached the end of every fact. Add some more.');P.today={day:day(),ids:[...P.today.ids,...a]};keep();draw(1)},
+chip:v=>{U.chip=v;keep(0);const x=document.querySelector('.chips').scrollLeft;draw(1);document.querySelector('.chips').scrollLeft=x},
+read:(v,id)=>{const y=$('main').scrollTop;R={ids:list().map(f=>f.id),y};draw(1);go($('main').querySelector(`[data-f="${CSS.escape(id)}"]`))},
+read1:(v,id)=>{R={ids:[id],y:0};draw(1)},
+unread:()=>{const y=R.y;R=null;draw(1);$('main').scrollTop=y},
+edit:(v,id)=>{const f=BY[id];ret=U.tab;U.form={id,t:f.t,h:f.h,b:f.b,s:f.s||'',q:f.q||'',o0:f.o?.[0]||'',o1:f.o?.[1]||'',o2:f.o?.[2]||''};U.tab='add';R=null;keep(0);draw(1)},
+cancel:()=>{const e=U.form?.id;U.form=null;if(e)U.tab=ret;keep(0);draw(1)},
+store:async()=>{const f=U.form,g=k=>(f[k]||'').trim(),qs=['q','o0','o1'].map(g),err=!g('h')?'Add a headline first.':!g('b')?'Write the fact itself.':g('s')&&!/^https:\/\//.test(g('s'))?'The source link needs to start with https://':(qs.some(Boolean)||g('o2'))&&!qs.every(Boolean)?'The quiz needs a question, a right answer and at least one wrong one.':'';
+if(err){$('err').textContent=err;$('err').scrollIntoView({block:'center'});return}
+const old=f.id&&BY[f.id],id=f.id||'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const d={t:g('t')||'other',h:g('h').replace(/\.$/,''),b:g('b'),s:g('s'),w:old?.w||'',a:old&&old.t===f.t?old.a||'':'',q:g('q'),o:[g('o0'),g('o1'),g('o2')].filter(Boolean),on:old?.on||iso()};
+U.form=null;const was=!!f.id;U.tab=was?ret:'explore';if(!was){U.chip='mine';U.find=''}const p=put(id,d);keep(0);draw(1);if(was&&U.tab==='today')go($('main').querySelector(`[data-f="${CSS.escape(id)}"]`));const ok=await p;toast(ok?was?'Changes saved':'Added. It will turn up in your next set.':'Saved on this device for now')},
+del:async()=>{const id=U.form.id,f=BY[id];undo=[id,{t:f.t,h:f.h,b:f.b,s:f.s||'',w:f.w||'',a:f.a||'',q:f.q||'',o:f.o||[],on:f.on}];U.form=null;U.tab=ret;const p=put(id,{gone:true});keep(0);draw(1);toast('Fact deleted','<button data-do="undo">Undo</button>');await p},
+undo:async()=>{if(!undo)return;const [id,d]=undo;undo=null;$('toast').hidden=true;const p=put(id,d);draw();await p},
+qgo:()=>{const pool=F.filter(f=>has(f)&&P.seen[f.id]),k='z'+Date.now(),r=f=>{const x=P.quiz[f.id];return !x?1:x[0]?2+x[1]/1e14:0};Q={ids:mixBy(pool,k).sort((a,b)=>r(a)-r(b)).slice(0,5).map(f=>f.id),i:0,n:0,miss:[],at:k};draw(1)},
+qnext:()=>{Q.i++;while(Q.i<Q.ids.length&&!has(BY[Q.ids[Q.i]]))Q.i++;draw(1)},qend:()=>{Q=null;U.tab='today';keep(0);draw(1)},
+size:v=>{P.size=[+v,Date.now()];const ids=today();if(!readT().length)P.today={day:day(),ids:pick(+v)};else if(+v>ids.length)P.today={day:day(),ids:[...ids,...pick(+v-ids.length,ids)]};else toast('Starts tomorrow');keep();draw()},
+topic:v=>{P.off[v]=Date.now()*(on(v)?1:-1);if(!readT().length)P.today={day:day(),ids:pick(P.size[0])};keep();draw()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!e.target.closest('#sheet')&&b?.dataset.do!=='quizme')shut();if(b)act[b.dataset.do](b.dataset.v,b.dataset.id,b)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='find'){U.find=t.value;$('tiles').innerHTML=tiles();keep(0)}else if(t.dataset.form&&U.form){U.form[t.dataset.form]=t.value;keep(0)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheet').hidden)return shut();if(R)act.unread()}const m=$('main');if(!m.classList.contains('feed')||!$('sheet').hidden||!/^Arrow(Down|Up)$/.test(e.key))return;e.preventDefault();const T=m.getBoundingClientRect().top,s=[...m.children],i=s.reduce((b,x,j)=>Math.abs(x.getBoundingClientRect().top-T)<Math.abs(s[b].getBoundingClientRect().top-T)?j:b,0);go(s[i+(e.key==='ArrowDown'?1:-1)])});
+// Time is only counted while the page is open and being used.
+let last=Date.now();for(const x of['pointerdown','keydown','wheel','touchmove'])addEventListener(x,()=>last=Date.now(),{passive:true,capture:true});
+let shown=day();setInterval(()=>{if(document.hidden||Date.now()-last>6e4)return;P.days[day()]=(P.days[day()]||0)+5;LS.set('gyaan1',P);if(U.tab!=='me')head()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sync();return}last=Date.now();if(shown!==day()){shown=day();if(U.tab==='today'&&!R)draw(1)}sync()});
+addEventListener('online',()=>{push();sync()});
+draw(1);connect();
+}
+</script></body></html>
