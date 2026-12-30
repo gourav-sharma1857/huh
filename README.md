@@ -2,7 +2,7 @@
 
 <img src="logo.svg" alt="" width="72">
 
-A phone app for swiping through short, surprising facts, one full screen at a time. Each day has a small set that ends, with recall questions mixed in. It is plain HTML, CSS and JavaScript, so there is nothing to build.
+A phone app for swiping through short, surprising facts, one full screen at a time, in an endless feed. New and unread facts come first, with a recall question every few cards. **Explore** shows every fact as a grid you can search and filter. It is plain HTML, CSS and JavaScript, so there is nothing to build.
 
 ## Try it
 
