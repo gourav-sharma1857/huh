@@ -124,7 +124,7 @@ build();
 // Online copy
 let db,uid,busy=0,later,online=null;
 const keep=(go=1)=>{LS.set('gyaan1',P);LS.set('gyaan1ui',U);if(go&&uid){clearTimeout(later);later=setTimeout(sync,3000)}};
-const sync=async()=>{if(!uid||busy)return;busy=1;let again=0;try{const d=db.doc('data/users/'+uid+'/progress'),s=await d.get();if(s.metadata?.fromCache)again=1;else{const old=s.exists?s.data():{},next=merge(P,old),P=next;LS.set('gyaan1',P);if(!same(next,old))await d.set(JSON.parse(JSON.stringify(next)));online=true;head()}}catch(e){online=false;again=1}busy=0;if(again){clearTimeout(later);later=setTimeout(sync,20000)}if(U.tab==='me')draw()};
+const sync=async()=>{if(!uid||busy)return;busy=1;let again=0;try{const d=db.doc('data/users/'+uid+'/progress'),s=await d.get();if(s.metadata?.fromCache)again=1;else{const old=s.exists?s.data():{},next=merge(P,old);P=next;LS.set('gyaan1',P);refresh();if(!same(next,old))await d.set(JSON.parse(JSON.stringify(next)));online=true;head()}}catch(e){online=false;again=1}busy=0;if(again){clearTimeout(later);later=setTimeout(sync,20000)}if(U.tab==='me')draw()};
 const push=async()=>{if(!db)return false;for(const id of Object.keys(PEND)){const d=PEND[id];try{await db.doc('facts/'+id).set(d);MINE[id]=d;if(PEND[id]===d)delete PEND[id]}catch(e){return false}}LS.set('gyaan1mine',MINE);LS.set('gyaan1pend',PEND);return true};
 const put=async(id,d)=>{PEND[id]=d;LS.set('gyaan1pend',PEND);build();return push()};
 const connect=async()=>{try{db=await window.claude?.use?.('db');if(!db)return;
@@ -132,17 +132,29 @@ db.collection('facts').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)r
 push();const u=await window.claude.use('user');uid=await u?.id();sync()}catch(e){online=false}};
 
 const on=t=>!(P.off[t]>0);
-// New means added today or yesterday (the starter facts don't count). Up to six in ten cards are new, so older unread facts still come round.
+// New means added today or yesterday (the starter facts don't count).
 const isNew=f=>{const d=(f.on||'').slice(0,10);return d>'2026-12-30'&&d>=new Date((day()-1)*864e5).toISOString().slice(0,10)};
 const mixT=(list,m,k,used)=>{const g={},out=[];mixBy(list,k).forEach(f=>(g[f.t]=g[f.t]||[]).push(f));const ts=mixBy(Object.keys(g),k).sort((a,b)=>(used[a]||0)-(used[b]||0));while(out.length<m&&ts.some(t=>g[t].length))for(const t of ts)if(g[t].length&&out.length<m){out.push(g[t].shift().id);used[t]=(used[t]||0)+1}return out};
-// The endless feed. Unread facts first, one topic after another; once they run out, the ones read longest ago come round again.
-let FEED=[],SEED=Date.now(),reelY=0;
+// The endless feed. In every ten cards, UNREAD are ones you haven't read (the latest additions first) and the rest are older ones you have, longest ago first.
+// Facts read today stay out. If either kind runs short, the other fills in.
+const UNREAD=8;
+let FEED=[],SEED=Date.now(),reelY=0,HOLD=!!window.claude?.use&&!Object.keys(P.seen).length;
 const more=(n=10)=>{const pool=F.filter(f=>on(TP[f.t]?f.t:'other'));if(!pool.length)return [];const have=new Set(FEED.map(x=>x.id)),k='f'+SEED+FEED.length,used={},left=pool.filter(f=>!have.has(f.id)),un=left.filter(f=>!P.seen[f.id]);
-let ids=mixT(un.filter(isNew),Math.ceil(n*.6),k,used);ids.push(...mixT(un.filter(f=>!ids.includes(f.id)),n-ids.length,k,used));ids=mixBy(ids,k+'o');
-const old=l=>mixBy(l,k).sort((a,b)=>(P.seen[a.id]||0)-(P.seen[b.id]||0));
-if(ids.length<n)ids.push(...mixT(old(left.filter(f=>P.seen[f.id])).slice(0,n*3),n-ids.length,k,used));
+const old=l=>mixBy(l,k).sort((a,b)=>(P.seen[a.id]||0)-(P.seen[b.id]||0)),date=f=>(f.on||'').slice(0,10);
+const back=old(left.filter(f=>P.seen[f.id]&&P.seen[f.id]<day())),want=n-Math.min(back.length,Math.round(n*(10-UNREAD)/10));
+const latest=mixBy(un,k).sort((a,b)=>date(a)<date(b)?1:date(a)>date(b)?-1:0).slice(0,n*2);
+let ids=mixT(latest,Math.ceil(want*.6),k,used);ids.push(...mixT(un.filter(f=>!ids.includes(f.id)),want-ids.length,k,used));ids=mixBy(ids,k+'o');
+const again=mixT(back.slice(0,Math.max(n,(n-ids.length)*2)),n-ids.length,k,used);
+if(ids.length+again.length<n)again.push(...mixT(old(left.filter(f=>P.seen[f.id]&&!again.includes(f.id))).slice(0,n*3),n-ids.length-again.length,k,used));
+// Spread the repeats out, and never open on one while there is something unread.
+if(ids.length){const gap=(ids.length+again.length)/again.length;again.forEach((id,i)=>ids.splice(Math.min(ids.length,Math.max(1,Math.floor(gap*(i+.5)))),0,id))}else ids=again;
 if(!ids.length){const near=new Set(FEED.slice(-Math.floor(pool.length/2)).map(x=>x.id));ids=mixT(pool.filter(f=>pool.length<3||!near.has(f.id)),n,k,used)}
 const add=ids.map(id=>({id,again:!!P.seen[id]}));FEED.push(...add);return add};
+// Your reading history can arrive after the feed is built. Cards still to come that turn out to be read already are then picked again.
+const refresh=()=>{const was=HOLD;HOLD=false;if(was){if(U.tab==='reels'&&!R)draw(1);return}
+if(U.tab!=='reels'||R){if(FEED.some(x=>!x.again&&P.seen[x.id]&&P.seen[x.id]<day())){FEED=[];SEED=Date.now();reelY=0}return}
+const m=$('main'),T=m.getBoundingClientRect().top+m.clientHeight/2,s=[...m.children],at=s.findLastIndex(e=>e.getBoundingClientRect().top<=T),c=s.slice(0,at+1).filter(e=>e.dataset.f).length;
+if(at<0||!FEED.slice(c).some(x=>!x.again&&P.seen[x.id]))return;FEED=FEED.slice(0,c);s.slice(at+1).forEach(e=>e.remove());grow()};
 const mins=d=>{const s=P.days[d]||0;return s?Math.max(1,Math.round(s/60)):0};
 const streak=()=>{let d=day(),n=0;if(!P.days[d])d--;while(P.days[d]){n++;d--}return n};
 
@@ -155,8 +167,8 @@ const href=f=>/^https:\/\//.test(f.s||'')?f.s:'https://en.wikipedia.org/w/index.
 const card=(f,again)=>`<section class="f1" data-f="${esc(f.id)}" style="${col(f)};background:var(--fc)"><div class="top"><span>${esc(tp(f)[0])}</span><span>${f.mine?'Yours':isNew(f)?'New':again?'Seen before':''}</span></div><div class="art">${pic(f)}</div><h2>${esc(f.h)}</h2><p>${esc(f.b)}</p><div class="acts"><button data-do="save" data-id="${esc(f.id)}" aria-pressed="${P.saved[f.id]>0}" class="${P.saved[f.id]>0?'on':''}">${I('save')}<span>${P.saved[f.id]>0?'Saved':'Save'}</span></button>${has(f)?`<button data-do="quizme" data-id="${esc(f.id)}">${I('quiz')}Quiz me</button>`:'<span></span>'}<a href="${esc(href(f))}" target="_blank" rel="noopener">${I('link')}Read more</a><button data-do="edit" data-id="${esc(f.id)}">${I('edit')}Edit</button></div></section>`;
 const recall=(f,k)=>`<section class="f1 ask" data-ask="${esc(k)}"><b class="k">Do you remember?</b><h2>${esc(f.q)}</h2>${quizBox(f,k)}</section>`;
 const reel=(x,i)=>{if(!BY[x.id])return '';let h=card(BY[x.id],x.again);if(i%6===5){const f=mixBy(FEED.slice(i-5,i+1).map(y=>BY[y.id]).filter(has),'r'+SEED+i)[0];if(f)h+=recall(f,'t'+SEED+'-'+i+f.id)}return h};
-const reels=()=>{if(!FEED.length)more();return FEED.map(reel).join('')||'<section class="f1 none"><h2>No facts to show</h2><p>Every topic is switched off. Turn some back on under You.</p><button class="big" data-do="tab" data-v="me">Choose topics</button></section>'};
-const grow=()=>{const m=$('main');if(U.tab!=='reels'||R||m.scrollTop+m.clientHeight*5<m.scrollHeight)return;const at=FEED.length,add=more();if(!add.length)return;const n=m.children.length;m.insertAdjacentHTML('beforeend',add.map((x,i)=>reel(x,at+i)).join(''));[...m.children].slice(n).forEach(e=>e.dataset.f&&io?.observe(e))};
+const reels=()=>{if(HOLD)return '<section class="f1 none"><h2>Getting your facts</h2></section>';if(!FEED.length)more();return FEED.map(reel).join('')||'<section class="f1 none"><h2>No facts to show</h2><p>Every topic is switched off. Turn some back on under You.</p><button class="big" data-do="tab" data-v="me">Choose topics</button></section>'};
+const grow=()=>{const m=$('main');if(HOLD||U.tab!=='reels'||R||m.scrollTop+m.clientHeight*5<m.scrollHeight)return;const at=FEED.length,add=more();if(!add.length)return;const n=m.children.length;m.insertAdjacentHTML('beforeend',add.map((x,i)=>reel(x,at+i)).join(''));[...m.children].slice(n).forEach(e=>e.dataset.f&&io?.observe(e))};
 const list=()=>{const q=U.find.trim().toLowerCase(),c=U.chip;return F.filter(f=>(c==='all'||(c==='saved'?P.saved[f.id]>0:c==='mine'?f.mine:f.t===c))&&(!q||(f.h+' '+f.b).toLowerCase().includes(q))).sort((a,b)=>c==='saved'?P.saved[b.id]-P.saved[a.id]:a.on<b.on?1:a.on>b.on?-1:hash(a.id)-hash(b.id))};
 const tiles=()=>{const l=list();return l.length?`<div class="grid">${l.map(f=>`<button data-do="read" data-id="${esc(f.id)}" style="${col(f)}"><span>${esc(f.h)}</span>${pic(f,0)}</button>`).join('')}</div>`:`<p>${U.find?'Nothing matches that search.':U.chip==='saved'?'Nothing saved yet. Tap Save on a fact and it will be here.':'You haven’t added any facts yet. Tap Add below to write one.'}</p>`};
 const explore=()=>`<div class="page"><input id="find" type="search" placeholder="Search ${F.length} facts" aria-label="Search facts" value="${esc(U.find)}"><div class="chips">${[['all','All'],['saved','Saved'],['mine','Mine'],...Object.entries(TP).filter(([k])=>F.some(f=>f.t===k)).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button data-do="chip" data-v="${k}" aria-pressed="${U.chip===k}">${esc(n)}</button>`).join('')}</div><div id="tiles">${tiles()}</div></div>`;
@@ -188,7 +200,7 @@ const head=()=>{const n=streak(),m=mins(day());$('stat').textContent=`${n?`${n} 
 const s=$('segs');s.hidden=!R;if(R)s.innerHTML=`<div class="rd" style="padding:0"><button data-do="unread">Back</button><span>${R.ids.length} ${R.ids.length===1?'fact':'facts'}</span></div>`};
 let io,timers={};
 const see=id=>{if(!BY[id]||P.seen[id]===day())return;P.seen[id]=day();P.days[day()]=P.days[day()]||1;head();keep()};
-const watch=()=>{io?.disconnect();Object.values(timers).forEach(clearTimeout);timers={};io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.dataset.f;clearTimeout(timers[id]);if(e.isIntersecting)timers[id]=setTimeout(()=>see(id),900)}),{root:$('main'),threshold:.6});$('main').querySelectorAll('[data-f]').forEach(x=>io.observe(x))};
+const watch=()=>{io?.disconnect();Object.values(timers).forEach(clearTimeout);timers={};io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.dataset.f;clearTimeout(timers[id]);if(e.isIntersecting)timers[id]=setTimeout(()=>see(id),500)}),{root:$('main'),threshold:.6});$('main').querySelectorAll('[data-f]').forEach(x=>io.observe(x))};
 const go=el=>{if(el)$('main').scrollTop+=el.getBoundingClientRect().top-$('main').getBoundingClientRect().top};
 const draw=top=>{const m=$('main'),y=m.scrollTop,fd=U.tab==='reels'||R;m.className=fd?'feed':'';m.innerHTML=R?R.ids.filter(i=>BY[i]).map(i=>card(BY[i])).join(''):{reels,explore,add,quiz,me}[U.tab]();m.scrollTop=top?0:y;
 $('nav').innerHTML=[['reels','Reels','reels'],['explore','Explore','find'],['add','Add','add'],['quiz','Quiz','quiz'],['me','You','me']].map(([k,l,i])=>`<button data-do="tab" data-v="${k}" ${U.tab===k?'aria-current="page"':''}>${I(i)}${l}</button>`).join('');head();if(fd){watch();grow()}else io?.disconnect()};
@@ -226,6 +238,6 @@ let shown=day();setInterval(()=>{if(document.hidden||Date.now()-last>6e4)return;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sync();return}last=Date.now();if(shown!==day()){shown=day();FEED=[];SEED=Date.now();reelY=0;if(U.tab==='reels'&&!R)draw(1)}sync()});
 $('main').addEventListener('scroll',grow,{passive:true});
 addEventListener('online',()=>{push();sync()});
-draw(1);connect();
+draw(1);connect();if(HOLD)setTimeout(()=>{if(HOLD)refresh()},3000);
 }
 </script></body></html>
